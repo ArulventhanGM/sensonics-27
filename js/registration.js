@@ -25,6 +25,17 @@
  * ---------------------------------------------------------- */
 function buildPayload(state) {
 
+    const nameMap = {
+        "Paper Arena":   "Paper Mania",
+        "Presentopia":   "Project Inventa",
+        "CodeX":         "Code",
+        "Track Storm":   "Bot",
+        "Pixora":        "Jumble",
+        "Mind Matrix":   "Memory",
+        "Treasure Tale": "Recall",
+        "Node-RED":      "NodeRED"
+    };
+
     /* ----- payment proof ----- */
     const proof = state.proofFile;
 
@@ -58,7 +69,8 @@ function buildPayload(state) {
 
         const hasAbstract = data.abstractFile && data.abstractFile.name;
 
-        eventData[eventName] = {
+        const backendName = nameMap[eventName] || eventName;
+        eventData[backendName] = {
             teamName:       (data.teamName || "").trim(),
             projectTitle:   (data.projectTitle || "").trim(),
             abstractFileId: hasAbstract ? data.abstractFile.name : "ATTACHED",
@@ -78,7 +90,7 @@ function buildPayload(state) {
         referralId:    (state.leader.referralId || "").trim(),   // unrestricted
         transactionId: state.transactionId.trim(),
         paymentProof:  paymentProof,
-        events:        state.selectedEvents.slice(),
+        events:        state.selectedEvents.map(name => nameMap[name] || name),
         eventData:     eventData,
     };
 }
