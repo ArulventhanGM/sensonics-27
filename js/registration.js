@@ -58,8 +58,7 @@ function buildPayload(state) {
 
         const hasAbstract = data.abstractFile && data.abstractFile.name;
 
-        const backendName = eventName === "Node-RED" ? "NodeRED" : eventName;
-        eventData[backendName] = {
+        eventData[eventName] = {
             teamName:       (data.teamName || "").trim(),
             projectTitle:   (data.projectTitle || "").trim(),
             abstractFileId: hasAbstract ? data.abstractFile.name : "ATTACHED",
@@ -79,7 +78,7 @@ function buildPayload(state) {
         referralId:    (state.leader.referralId || "").trim(),   // unrestricted
         transactionId: state.transactionId.trim(),
         paymentProof:  paymentProof,
-        events:        state.selectedEvents.map(name => name === "Node-RED" ? "NodeRED" : name),
+        events:        state.selectedEvents.slice(),
         eventData:     eventData,
     };
 }
