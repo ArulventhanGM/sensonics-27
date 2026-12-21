@@ -1496,6 +1496,15 @@
             pointer-events: none;
         }
 
+        #water-ripple-canvas {
+            height: 100%;
+            inset: 0;
+            pointer-events: none;
+            position: fixed;
+            width: 100%;
+            z-index: 40;
+        }
+
         .badge-cyan {
             background: rgba(180, 83, 9, 0.1);
             color: #9a3412;
@@ -1662,6 +1671,7 @@
     class="bg-[#fff8e7] text-[#3d2b24] min-h-screen flex flex-col font-sans selection:bg-amber-700 selection:text-white overflow-x-hidden">
 
     <canvas id="bg-canvas"></canvas>
+    <canvas id="water-ripple-canvas" aria-hidden="true"></canvas>
 
     <header class="glass-nav fixed top-0 left-0 right-0 z-50 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -2318,7 +2328,7 @@
                         <h4 class="pillar-group-heading text-lg font-bold">Office Bearers</h4>
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                             <article class="pillar-card glass-panel rounded-2xl overflow-hidden"><div class="portrait-placeholder" role="img" aria-label="Portrait placeholder for Mr. Rishikeshwaran M"></div><div class="p-4"><p class="text-xs uppercase tracking-widest font-bold text-[#9f2d1f]">Secretary</p><h4 class="font-display text-base sm:text-lg font-bold text-slate-900 mt-2">Mr. Rishikeshwaran M</h4></div></article>
-                            <article class="pillar-card glass-panel rounded-2xl overflow-hidden"><div class="portrait-placeholder" role="img" aria-label="Portrait placeholder for Mr. Arulventhan G M"></div><div class="p-4"><p class="text-xs uppercase tracking-widest font-bold text-[#9f2d1f]">Treasurer</p><h4 class="font-display text-base sm:text-lg font-bold text-slate-900 mt-2">Mr. Arulventhan G M</h4></div></article>
+                            <article class="pillar-card glass-panel rounded-2xl overflow-hidden"><div class="portrait-placeholder" role="img" aria-label="Portrait placeholder for Mr. Arul Venthan G M"></div><div class="p-4"><p class="text-xs uppercase tracking-widest font-bold text-[#9f2d1f]">Treasurer</p><h4 class="font-display text-base sm:text-lg font-bold text-slate-900 mt-2">Mr. Arul Venthan G M</h4></div></article>
                         </div>
                     </div>
                     <div class="pillar-role mt-8">
@@ -3914,7 +3924,7 @@ WORKSHOP RULES:
             "Ms. Anitha": "anitha.webp",
             "Mr. suji": "Copy of HOD.webp",
             "Mr. Rishikeshwaran M": "Copy of rishikeshwaran_secretary_IV.jpg",
-            "Mr. Arulventhan G M": "Copy of ARULVENTHAN G M TREASURER.png",
+            "Mr. Arul Venthan G M": "Copy of ARULVENTHAN G M TREASURER.png",
             "Ms. Bhavatarini S": "Copy of BHAVATARINI SELVARAJ_Additional secretary.jpg",
             "Mr. Madhavan K": "Copy of MADHAVAN_K_ADDITIONAL SECRETARY.JPG",
             "Ms. Nanthitha N": "Copy of Nanthitha N_Additional Secretary_Final year .jpg",
@@ -4066,6 +4076,136 @@ WORKSHOP RULES:
                 '.page-section .agenda-board, .page-section .pillar-card, ' +
                 '.page-section .sched-item, .page-section > .glass-panel'
             ).forEach(observeScrollReveal);
+        }
+
+        function initWaterRipples() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            const canvas = document.getElementById('water-ripple-canvas');
+            const context = canvas && canvas.getContext('2d');
+            if (!canvas || !context) return;
+
+            const ripples = [];
+            let width = 0;
+            let height = 0;
+            let pixelRatio = 1;
+            let animationFrame = null;
+            let lastX = window.innerWidth / 2;
+            let lastY = window.innerHeight / 2;
+            let lastTouchRippleAt = 0;
+            let lastScrollRippleAt = 0;
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.round(width * pixelRatio);
+                canvas.height = Math.round(height * pixelRatio);
+                context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+            }
+
+            function drawRipples(now) {
+                context.clearRect(0, 0, width, height);
+
+                for (let rippleIndex = ripples.length - 1; rippleIndex >= 0; rippleIndex--) {
+                    const ripple = ripples[rippleIndex];
+                    const progress = (now - ripple.startedAt) / ripple.duration;
+
+                    if (progress >= 1) {
+                        ripples.splice(rippleIndex, 1);
+                        continue;
+                    }
+
+                    for (let ringIndex = 0; ringIndex < 3; ringIndex++) {
+                        const delay = ringIndex * 0.16;
+                        if (progress <= delay) continue;
+
+                        const ringProgress = (progress - delay) / (1 - delay);
+                        const radius = 8 + ringProgress * ripple.maxRadius;
+                        const opacity = Math.pow(1 - ringProgress, 1.7) * ripple.strength * 0.38;
+
+                        context.beginPath();
+                        context.arc(ripple.x, ripple.y, radius, 0, Math.PI * 2);
+                        context.strokeStyle = `rgba(173, 220, 224, ${opacity})`;
+                        context.lineWidth = Math.max(0.8, 2.2 - ringProgress);
+                        context.stroke();
+                    }
+                }
+
+                if (ripples.length) {
+                    animationFrame = window.requestAnimationFrame(drawRipples);
+                } else {
+                    animationFrame = null;
+                }
+            }
+
+            function createRipple(x, y, strength) {
+                ripples.push({
+                    x: x,
+                    y: y,
+                    startedAt: performance.now(),
+                    duration: 1150,
+                    maxRadius: Math.min(96, Math.max(56, Math.min(width, height) * 0.14)),
+                    strength: strength
+                });
+
+                if (ripples.length > 12) ripples.shift();
+                if (animationFrame === null) {
+                    animationFrame = window.requestAnimationFrame(drawRipples);
+                }
+            }
+
+            function updatePointer(event) {
+                if (event.pointerType === 'touch') return;
+                lastX = event.clientX;
+                lastY = event.clientY;
+            }
+
+            function handlePointerDown(event) {
+                if (event.pointerType === 'touch' || (event.button !== undefined && event.button !== 0)) return;
+                updatePointer(event);
+                createRipple(lastX, lastY, 1);
+            }
+
+            function handleTouchStart(event) {
+                for (let index = 0; index < event.changedTouches.length; index++) {
+                    const touch = event.changedTouches[index];
+                    lastX = touch.clientX;
+                    lastY = touch.clientY;
+                    lastTouchRippleAt = performance.now();
+                    createRipple(lastX, lastY, 1);
+                }
+            }
+
+            function handleTouchMove(event) {
+                const now = performance.now();
+                for (let index = 0; index < event.touches.length; index++) {
+                    const touch = event.touches[index];
+                    const distance = Math.hypot(touch.clientX - lastX, touch.clientY - lastY);
+                    lastX = touch.clientX;
+                    lastY = touch.clientY;
+
+                    if (distance >= 34 && now - lastTouchRippleAt >= 90) {
+                        lastTouchRippleAt = now;
+                        createRipple(lastX, lastY, 0.8);
+                    }
+                }
+            }
+
+            function handleScroll() {
+                const now = performance.now();
+                if (now - lastScrollRippleAt < 150) return;
+                lastScrollRippleAt = now;
+                createRipple(lastX, lastY, 0.52);
+            }
+
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas, { passive: true });
+            window.addEventListener('pointermove', updatePointer, { passive: true });
+            window.addEventListener('pointerdown', handlePointerDown, { passive: true });
+            window.addEventListener('touchstart', handleTouchStart, { passive: true });
+            window.addEventListener('touchmove', handleTouchMove, { passive: true });
+            window.addEventListener('scroll', handleScroll, { passive: true });
         }
 
         function filterSchedule(category) {
@@ -4959,6 +5099,7 @@ WORKSHOP RULES:
         /* Initial Setup */
         window.onload = function () {
             initScrollReveal();
+            initWaterRipples();
             renderCatalogEvents('all');
             initStep2Events();
             updateWizardUI();
