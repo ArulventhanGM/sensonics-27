@@ -1547,10 +1547,112 @@
             border: 0;
         }
 
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(1.1rem) scale(0.99);
+            transition: opacity 560ms ease, transform 560ms cubic-bezier(0.2, 0.7, 0.2, 1);
+        }
+
+        .scroll-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+            .glass-panel-hover:hover,
+            .pillar-card:hover {
+                transform: none;
+            }
+
+            .glass-panel-hover:active,
+            .event-selection-card:active,
+            .glass-button-primary:active,
+            .glass-button-secondary:active {
+                transform: scale(0.985);
+                transition-duration: 120ms;
+            }
+
+            button,
+            a {
+                touch-action: manipulation;
+                -webkit-tap-highlight-color: transparent;
+            }
+        }
+
+        @media (max-width: 640px) {
+            main {
+                padding-left: max(1rem, env(safe-area-inset-left));
+                padding-right: max(1rem, env(safe-area-inset-right));
+            }
+
+            .page-section,
+            .page-section * {
+                min-width: 0;
+            }
+
+            .hero-wordmark {
+                font-size: clamp(2.2rem, 11.5vw, 4.5rem);
+                letter-spacing: -0.07em;
+            }
+
+            .glass-nav .max-w-7xl > .flex > a {
+                min-width: 0;
+            }
+
+            .glass-nav .max-w-7xl > .flex > a span {
+                font-size: clamp(0.9rem, 4vw, 1.25rem);
+                white-space: nowrap;
+            }
+
+            .glass-nav .max-w-7xl > .flex > div:last-child > * + * {
+                margin-left: 0.35rem;
+            }
+
+            .glass-nav .max-w-7xl > .flex > div:last-child > button:first-child {
+                padding: 0.55rem 0.75rem;
+                font-size: 0.75rem;
+                white-space: nowrap;
+            }
+
+            .glass-nav .max-w-7xl > .flex > div:last-child > button:first-child svg {
+                display: none;
+            }
+
+            #mobile-menu {
+                max-height: calc(100vh - 5rem);
+                max-height: calc(100dvh - 5rem);
+                overflow-y: auto;
+                overscroll-behavior: contain;
+            }
+
+            #page-home .grid > div.h-28 {
+                height: auto;
+                min-height: 7rem;
+            }
+
+            .event-filter-btn {
+                flex: 1 1 auto;
+                padding-left: 0.7rem;
+                padding-right: 0.7rem;
+            }
+
+            input,
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             * {
                 animation-duration: 0.01ms !important;
                 transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+
+            .scroll-reveal {
+                opacity: 1;
+                transform: none;
             }
         }
     </style>
@@ -1666,100 +1768,6 @@
                         <circle cx="212" cy="860" r="4" />
                     </svg>
 
-                    <div class="home-component home-component--plc">
-                        <svg viewBox="0 0 180 110" focusable="false">
-                            <defs>
-                                <linearGradient id="plc-case-home" x1="0" x2="1" y1="0" y2="1">
-                                    <stop offset="0" stop-color="#55645a" />
-                                    <stop offset="0.5" stop-color="#303a33" />
-                                    <stop offset="1" stop-color="#1b251f" />
-                                </linearGradient>
-                                <linearGradient id="plc-face-home" x1="0" x2="0" y1="0" y2="1">
-                                    <stop offset="0" stop-color="#1a2a20" />
-                                    <stop offset="1" stop-color="#0d1812" />
-                                </linearGradient>
-                            </defs>
-                            <path d="M18 10h144l10 10v70l-10 10H18L8 90V20z" fill="#171c18" opacity=".55" />
-                            <rect x="8" y="5" width="164" height="92" rx="11" fill="url(#plc-case-home)" stroke="#b3b99d" stroke-width="2" />
-                            <rect x="20" y="17" width="65" height="54" rx="4" fill="url(#plc-face-home)" stroke="#839477" />
-                            <text x="27" y="31" fill="#d3d9bd" font-size="8" font-family="monospace">PLC · RUN</text>
-                            <path d="M27 44h13v13h14V39h13v13h10" fill="none" stroke="#9cdb8b" stroke-width="2" />
-                            <circle cx="30" cy="63" r="3" fill="#a4d88b" />
-                            <circle cx="42" cy="63" r="3" fill="#d8b565" />
-                            <g fill="#d3ad69" stroke="#f1dba4" stroke-width=".5">
-                                <rect x="99" y="19" width="11" height="12" rx="2" /><rect x="116" y="19" width="11" height="12" rx="2" /><rect x="133" y="19" width="11" height="12" rx="2" /><rect x="150" y="19" width="11" height="12" rx="2" />
-                                <rect x="99" y="39" width="11" height="12" rx="2" /><rect x="116" y="39" width="11" height="12" rx="2" /><rect x="133" y="39" width="11" height="12" rx="2" /><rect x="150" y="39" width="11" height="12" rx="2" />
-                            </g>
-                            <path d="M21 81h138M30 88h120" stroke="#829080" stroke-width="2" />
-                        </svg>
-                        <span class="home-component-label">PLC / automation</span>
-                    </div>
-
-                    <div class="home-component home-component--scope">
-                        <svg viewBox="0 0 180 110" focusable="false">
-                            <defs>
-                                <linearGradient id="scope-case-home" x1="0" x2="0" y1="0" y2="1">
-                                    <stop offset="0" stop-color="#4a554d" />
-                                    <stop offset="1" stop-color="#202923" />
-                                </linearGradient>
-                            </defs>
-                            <rect x="7" y="8" width="166" height="94" rx="13" fill="#151a16" opacity=".5" />
-                            <rect x="7" y="4" width="166" height="94" rx="13" fill="url(#scope-case-home)" stroke="#b6b89e" stroke-width="2" />
-                            <rect x="18" y="16" width="105" height="68" rx="4" fill="#112019" stroke="#7d9279" />
-                            <path d="M25 29h91M25 49h91M25 69h91M48 20v60M71 20v60M94 20v60" stroke="#90a683" stroke-opacity=".25" />
-                            <path class="signal-screen" d="M25 50h14l9-15 10 31 11-22 10 7h15c8 0 9-17 17-17s9 34 17 34" fill="none" stroke="#b3e39a" stroke-width="2.5" stroke-linecap="round" />
-                            <circle cx="145" cy="25" r="9" fill="#d8b66d" stroke="#f3dca3" />
-                            <circle cx="145" cy="51" r="9" fill="#7cac70" stroke="#bfd3a7" />
-                            <circle cx="145" cy="77" r="9" fill="#d8b66d" stroke="#f3dca3" />
-                            <path d="M141 25h8m-4-4v8m-4 22h8m-8 26h8" stroke="#303a33" stroke-width="1.5" />
-                        </svg>
-                        <span class="home-component-label">Signal analysis</span>
-                    </div>
-
-                    <div class="home-component home-component--sensor">
-                        <svg viewBox="0 0 120 132" focusable="false">
-                            <defs>
-                                <linearGradient id="sensor-metal-home" x1="0" x2="1" y1="0" y2="0">
-                                    <stop offset="0" stop-color="#7c8579" />
-                                    <stop offset=".35" stop-color="#e1d5b6" />
-                                    <stop offset=".65" stop-color="#8f9889" />
-                                    <stop offset="1" stop-color="#505a51" />
-                                </linearGradient>
-                            </defs>
-                            <path d="M60 2v25" stroke="#c69a62" stroke-width="4" stroke-linecap="round" />
-                            <path d="M53 7h14m-14 8h14" stroke="#e1d3ac" stroke-width="1.5" />
-                            <rect x="31" y="26" width="58" height="24" rx="6" fill="#344037" stroke="#b0b99e" stroke-width="2" />
-                            <rect x="37" y="46" width="46" height="37" rx="8" fill="url(#sensor-metal-home)" stroke="#d7d0b6" />
-                            <path d="M32 58h56M36 67h48" stroke="#5d685d" stroke-width="3" />
-                            <rect x="43" y="80" width="34" height="21" rx="4" fill="#737e70" stroke="#d3c7a6" />
-                            <path d="M50 101v20m20-20v20" stroke="#d7d0b6" stroke-width="5" stroke-linecap="round" />
-                            <circle cx="60" cy="37" r="4" fill="#9bd386" />
-                            <path d="M25 121h70" stroke="#ba8f4d" stroke-width="3" stroke-linecap="round" />
-                        </svg>
-                        <span class="home-component-label">Sensor / transducer</span>
-                    </div>
-
-                    <div class="home-component home-component--mcu">
-                        <svg viewBox="0 0 180 120" focusable="false">
-                            <defs>
-                                <linearGradient id="pcb-home" x1="0" x2="1" y1="0" y2="1">
-                                    <stop offset="0" stop-color="#4a7959" />
-                                    <stop offset="1" stop-color="#1e4733" />
-                                </linearGradient>
-                            </defs>
-                            <path d="M15 15h148v89H15z" fill="#17261d" opacity=".55" />
-                            <path d="M10 8h148v89H10z" rx="9" fill="url(#pcb-home)" stroke="#a8bd87" stroke-width="2" />
-                            <path d="M24 25h30v14H24zm78-1h38v10h-38zm0 20h38v12h-38zM25 67h28v13H25z" fill="#21352a" stroke="#9cb58b" />
-                            <rect x="64" y="28" width="29" height="39" rx="4" fill="#19231e" stroke="#d1b76e" stroke-width="2" />
-                            <path d="M70 36h17M70 44h17M70 52h17M70 60h17" stroke="#a8d88c" stroke-width="1.5" />
-                            <g fill="#d7ba70">
-                                <circle cx="27" cy="30" r="2.5" /><circle cx="47" cy="30" r="2.5" /><circle cx="112" cy="29" r="2.5" /><circle cx="128" cy="29" r="2.5" />
-                                <circle cx="111" cy="50" r="2.5" /><circle cx="128" cy="50" r="2.5" /><circle cx="30" cy="73" r="2.5" /><circle cx="46" cy="73" r="2.5" />
-                            </g>
-                            <path d="M24 51h20V45h13m40 29h19V63h22M92 75v12H68" fill="none" stroke="#a8d88c" stroke-width="2" stroke-linejoin="round" />
-                        </svg>
-                        <span class="home-component-label">Embedded control</span>
-                    </div>
                 </div>
 
                 <div
@@ -4028,6 +4036,38 @@ WORKSHOP RULES:
             });
         }
 
+        let scrollRevealObserver = null;
+
+        function observeScrollReveal(element) {
+            if (!scrollRevealObserver || !element) return;
+            element.classList.add('scroll-reveal');
+            scrollRevealObserver.observe(element);
+        }
+
+        function initScrollReveal() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+                !('IntersectionObserver' in window)) {
+                return;
+            }
+
+            scrollRevealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                });
+            }, {
+                threshold: 0.12,
+                rootMargin: '0px 0px -24px 0px'
+            });
+
+            document.querySelectorAll(
+                '.page-section .glass-panel-hover, .page-section .poster-showcase, ' +
+                '.page-section .agenda-board, .page-section .pillar-card, ' +
+                '.page-section .sched-item, .page-section > .glass-panel'
+            ).forEach(observeScrollReveal);
+        }
+
         function filterSchedule(category) {
             document.querySelectorAll('.sched-filter-btn').forEach(btn => {
                 if (btn.dataset.sched === category) {
@@ -4088,6 +4128,7 @@ WORKSHOP RULES:
                     </div>
                 `;
                 grid.appendChild(card);
+                observeScrollReveal(card);
             });
         }
 
@@ -4394,7 +4435,7 @@ WORKSHOP RULES:
 
                 const card = document.createElement('div');
                 card.id = `wizard-ev-card-${ev.id}`;
-                card.className = `glass-panel p-5 rounded-2xl cursor-pointer transition-all border ${isSelected ? 'border-sky-500 bg-sky-500/10 shadow-lg shadow-sky-500/10' : 'border-slate-200 hover:border-slate-300'}`;
+                card.className = `event-selection-card glass-panel p-5 rounded-2xl cursor-pointer transition-all border ${isSelected ? 'border-sky-500 bg-sky-500/10 shadow-lg shadow-sky-500/10' : 'border-slate-200 hover:border-slate-300'}`;
                 card.onclick = () => toggleEventSelection(title);
 
                 card.innerHTML = `
@@ -4412,6 +4453,7 @@ WORKSHOP RULES:
                     </div>
                 `;
                 grid.appendChild(card);
+                observeScrollReveal(card);
             });
 
             updateSelectionRuleCounters();
@@ -4916,6 +4958,7 @@ WORKSHOP RULES:
 
         /* Initial Setup */
         window.onload = function () {
+            initScrollReveal();
             renderCatalogEvents('all');
             initStep2Events();
             updateWizardUI();
