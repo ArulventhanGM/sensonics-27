@@ -2975,14 +2975,6 @@
                     </a>
                 </div>
 
-                <div id="modal-event-whatsapp" class="hidden">
-                    <a id="modal-event-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer"
-                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-800 hover:bg-emerald-500/15 font-bold text-sm transition-all">
-                        <span aria-hidden="true">💬</span>
-                        <span>Join Official WhatsApp Group</span>
-                    </a>
-                </div>
-
                 <div class="space-y-2">
                     <h4 class="text-xs font-mono uppercase text-slate-500 font-bold tracking-wider">Event Coordinators & Queries</h4>
                     <div id="modal-event-coordinators" class="grid sm:grid-cols-2 gap-3"></div>
@@ -4133,16 +4125,6 @@ WORKSHOP RULES:
             } else {
                 ruleBookLink.href = '#';
                 ruleBookContainer.classList.add('hidden');
-            }
-
-            const whatsappContainer = document.getElementById('modal-event-whatsapp');
-            const whatsappLink = document.getElementById('modal-event-whatsapp-link');
-            if (OFFICIAL_WHATSAPP_GROUPS[key]) {
-                whatsappLink.href = OFFICIAL_WHATSAPP_GROUPS[key];
-                whatsappContainer.classList.remove('hidden');
-            } else {
-                whatsappLink.href = '#';
-                whatsappContainer.classList.add('hidden');
             }
 
             const coordContainer = document.getElementById('modal-event-coordinators');
