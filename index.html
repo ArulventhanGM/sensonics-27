@@ -4753,17 +4753,21 @@ WORKSHOP RULES:
 
         /* ==================== STEP 5 PAYMENT ENGINE ==================== */
         function initStep5Payment() {
-            let total = 0;
+            const uniqueParticipants = new Set();
 
             state.selectedEvents.forEach(title => {
-                const ev = EVENT_RULES[title];
-                const uniqueParticipants = new Set();
                 state.eventData[title].members.forEach(m => {
-                    const identifier = m.email ? m.email.toLowerCase().trim() : (m.phone || m.name);
+                    const email = (m.email || "").trim().toLowerCase();
+                    const phone = (m.phone || "").replace(/\D/g, "");
+                    const name = (m.name || "").trim().toLowerCase();
+                    const identifier = email ? `email:${email}` : phone ? `phone:${phone}` : `name:${name}`;
                     if (identifier) uniqueParticipants.add(identifier);
                 });
-                total += uniqueParticipants.size * ev.fee;
             });
+
+            const firstEvent = state.selectedEvents[0];
+            const feePerParticipant = firstEvent ? EVENT_RULES[firstEvent].fee : 0;
+            const total = uniqueParticipants.size * feePerParticipant;
 
             state.calculatedTotal = total;
 
