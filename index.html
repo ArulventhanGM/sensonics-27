@@ -2764,7 +2764,7 @@
                     </div>
                     <div id="rule-status-box"
                         class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-800 border border-amber-500/30">
-                        ⚠️ Normal registration requires at least 1 Technical + 1 Non-Technical event.
+                        General fee: ₹250 per participant for up to 3 events. At least 1 Technical event is required.
                     </div>
                 </div>
 
@@ -2836,7 +2836,7 @@
                             <span class="text-xs text-slate-500 block">Total Amount to Pay</span>
                             <span id="payment-amount-display"
                                 class="font-display text-4xl font-black text-slate-900">₹0</span>
-                            <span class="text-xs text-slate-500 block mt-1">Events: ₹250 per participant, per event · Node-RED workshop: ₹300 per participant</span>
+                            <span class="text-xs text-slate-500 block mt-1">General events: ₹250 per participant for up to 3 events (at least 1 Technical) · Node-RED workshop: ₹300 per participant</span>
                         </div>
 
                         <!-- Static Payment QR Image Placeholder / Asset -->
@@ -3186,7 +3186,7 @@ RULES:
 • Plagiarism should be strictly avoided.
 • Refreshments and Lunch will be provided for the participants.
 • Registration Fee: ₹250 per head.
-• A participant can participate in three events totally (1 technical + 2 non-technical or 2 technical + 1 non-technical).
+• General registration is ₹250 per participant for up to 3 events. At least 1 technical event is compulsory; the other events may be technical or non-technical.
 • Participants are required to carry their College ID Cards.
 • Further information regarding the event will be communicated through the registered email ID.
 
@@ -4072,7 +4072,7 @@ WORKSHOP RULES:
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="px-3 py-1 rounded-full text-xs font-mono font-bold ${ev.isWorkshop ? 'badge-magenta' : ev.category === 'tech' ? 'badge-cyan' : 'badge-violet'}">${ev.categoryLabel}</span>
-                            <span class="font-mono text-xs text-slate-500 font-bold">₹${ev.fee} / participant</span>
+                            <span class="font-mono text-xs text-slate-500 font-bold">₹${ev.fee} / participant${ev.isWorkshop ? '' : ' · up to 3 events'}</span>
                         </div>
                         <h3 class="font-display text-2xl font-bold text-slate-900">${ev.title}</h3>
                         <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">${ev.shortDesc || ev.desc}</p>
@@ -4120,7 +4120,9 @@ WORKSHOP RULES:
             document.getElementById('modal-event-cat').innerText = ev.categoryLabel;
             document.getElementById('modal-event-desc').innerText = ev.desc;
             document.getElementById('modal-event-teamsize').innerText = `${ev.minMembers === ev.maxMembers ? ev.minMembers : ev.minMembers + ' - ' + ev.maxMembers} Members`;
-            document.getElementById('modal-event-fee').innerText = `₹${ev.fee}`;
+            document.getElementById('modal-event-fee').innerText = ev.isWorkshop
+                ? `₹${ev.fee} (workshop)`
+                : `₹${ev.fee} (up to 3 events)`;
             document.getElementById('modal-event-abstract').innerText = ev.requiresAbstract ? "Required (PDF)" : "Not Required";
 
             const ruleBookContainer = document.getElementById('modal-event-rulebook');
@@ -4247,6 +4249,13 @@ WORKSHOP RULES:
         }
 
         /* ==================== STEP VALIDATIONS ==================== */
+        function getParticipantIdentifier(member) {
+            const email = (member.email || "").trim().toLowerCase();
+            const phone = (member.phone || "").replace(/\D/g, "");
+            const name = (member.name || "").trim().toLowerCase();
+            return email ? `email:${email}` : phone ? `phone:${phone}` : name ? `name:${name}` : "";
+        }
+
         function validateStep(step) {
             if (step === 1) {
                 const name = document.getElementById('leader-name').value.trim();
@@ -4288,14 +4297,12 @@ WORKSHOP RULES:
                 }
 
                 let techCount = 0;
-                let nonTechCount = 0;
                 state.selectedEvents.forEach(t => {
                     if (EVENT_RULES[t].category === 'tech') techCount++;
-                    if (EVENT_RULES[t].category === 'nontech') nonTechCount++;
                 });
 
-                if (techCount < 1 || nonTechCount < 1) {
-                    showToast("Normal registration compulsory rule: Select at least 1 Technical + 1 Non-Technical event.");
+                if (techCount < 1) {
+                    showToast("The ₹250 general fee requires at least 1 Technical event.");
                     return false;
                 }
 
@@ -4329,16 +4336,29 @@ WORKSHOP RULES:
                 const personEventCounts = {};
                 for (let title of state.selectedEvents) {
                     const data = state.eventData[title];
-                    data.members.forEach(m => {
-                        const key = m.email.toLowerCase().trim() || m.name.toLowerCase().trim();
-                        personEventCounts[key] = (personEventCounts[key] || { name: m.name, count: 0 });
-                        personEventCounts[key].count++;
+                    data.members.forEach(member => {
+                        const identifier = getParticipantIdentifier(member);
+                        if (!identifier) return;
+                        personEventCounts[identifier] = personEventCounts[identifier] || {
+                            name: member.name,
+                            count: 0,
+                            technicalCount: 0
+                        };
+                        personEventCounts[identifier].count++;
+                        if (EVENT_RULES[title].category === 'tech') {
+                            personEventCounts[identifier].technicalCount++;
+                        }
                     });
                 }
 
-                for (let key in personEventCounts) {
-                    if (personEventCounts[key].count > 3) {
-                        showToast(`Validation Error: ${personEventCounts[key].name} is registered for ${personEventCounts[key].count} events. Maximum allowed per individual is 3.`);
+                for (const identifier in personEventCounts) {
+                    const participant = personEventCounts[identifier];
+                    if (participant.count > 3) {
+                        showToast(`Validation Error: ${participant.name} is registered for ${participant.count} events. Maximum allowed per individual is 3.`);
+                        return false;
+                    }
+                    if (participant.technicalCount < 1) {
+                        showToast(`${participant.name} must be registered for at least 1 Technical event to use the ₹250 general fee.`);
                         return false;
                     }
                 }
@@ -4461,12 +4481,12 @@ WORKSHOP RULES:
             if (workshop) {
                 box.className = "px-4 py-2 rounded-xl text-xs font-bold bg-pink-500/10 text-pink-700 border border-pink-500/30";
                 box.innerText = "✓ Workshop Selected (Exclusive Workshop Registration Mode)";
-            } else if (tech >= 1 && nontech >= 1) {
+            } else if (tech >= 1) {
                 box.className = "px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-800 border border-emerald-500/30";
-                box.innerText = "✓ Valid Event Combination Selected!";
+                box.innerText = "✓ ₹250 covers up to 3 events per participant; at least 1 Technical event is selected.";
             } else {
                 box.className = "px-4 py-2 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-800 border border-amber-500/30";
-                box.innerText = "⚠️ Select at least 1 Technical + 1 Non-Technical event.";
+                box.innerText = "⚠️ Select at least 1 Technical event. Up to 2 additional events may be Technical or Non-Technical.";
             }
         }
 
@@ -4735,10 +4755,7 @@ WORKSHOP RULES:
 
             state.selectedEvents.forEach(title => {
                 state.eventData[title].members.forEach(m => {
-                    const email = (m.email || "").trim().toLowerCase();
-                    const phone = (m.phone || "").replace(/\D/g, "");
-                    const name = (m.name || "").trim().toLowerCase();
-                    const identifier = email ? `email:${email}` : phone ? `phone:${phone}` : `name:${name}`;
+                    const identifier = getParticipantIdentifier(m);
                     if (identifier) uniqueParticipants.add(identifier);
                 });
             });
