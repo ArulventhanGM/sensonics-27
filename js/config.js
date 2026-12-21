@@ -9,7 +9,7 @@ const CONFIG = {
 
     /* Google Apps Script Web App deployment URL */
     API_URL:
-        "https://script.google.com/macros/s/AKfycbwu8jNbMW3pbhdrHAS8BR1JsnYjRe7w04JzizEhEn8nziqBfkzLg3Ol_MTRr7TOcpcB/exec",
+        "https://script.google.com/macros/s/AKfycbz-nHFT5eTDk7GHoqs714Owm_LNDYec6V6dAcHTEDU-MPdvIpwzmmMX6bkxUtH9IswO/exec",
 
     /* Path to payment QR image (relative to index.html) */
     PAYMENT_QR_URL:
